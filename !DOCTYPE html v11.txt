@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق متابعة السكري</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2ecc71;
+            --accent: #e74c3c;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 100%;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            opacity: 0.9;
+        }
+        
+        .app-content {
+            padding: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        
+        .card-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .btn-secondary {
+            background: #2ecc71;
+        }
+        
+        .selected-food {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .gram-input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .quick-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            margin: 10px 0;
+        }
+        
+        .quick-btn {
+            padding: 8px;
+            background: #e3f2fd;
+            border: 1px solid #3498db;
+            border-radius: 5px;
+            text-align: center;
+            cursor: pointer;
+        }
+        
+        .result-box {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .chart-container {
+            height: 200px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>تطبيق متابعة السكري</h1>
+            <p class="subtitle">إدخال دقيق بالغرامات</p>
+        </header>
+        
+        <div class="app-content">
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-plus-circle"></i>
+                    تسجيل قياس جديد
+                </div>
+                
+                <div class="input-group">
+                    <label for="glucose">مستوى السكر (mg/dL)</label>
+                    <input type="number" id="glucose" placeholder="أدخل مستوى السكر">
+                </div>
+                
+                <div class="input-group">
+                    <label for="food">اختر الطعام</label>
+                    <select id="food">
+                        <option value="">-- اختر الطعام --</option>
+                        <option value="كبسة دجاج">كبسة دجاج </option>
+                        <option value="رز أبيض مسلوق">رز أبيض مسلوق </option>
+                        <option value="دجاج مشوي">دجاج مشوي </option>
+                        <option value="تفاح">تفاح </option>
+                        <option value="موز">موز </option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label for="mealTime">وقت الوجبة</label>
+                    <select id="mealTime">
+                        <option value="فطور">فطور</option>
+                        <option value="غداء">غداء</option>
+                        <option value="عشاء">عشاء</option>
+                    </select>
+                </div>
+                s
+                <div class="selected-food" id="selectedFood">
+                    <div style="font-weight: bold; margin-bottom: 10px;" id="selectedFoodName">طعام</div>
+                    
+                    <label>الكمية بالغرام:</label>
+                    <input type="number" id="foodGrams" class="gram-input" value="100" min="1">
+                    
+                    <div class="quick-buttons">
+                        <div class="quick-btn" data-grams="50">50 غ</div>
+                        <div class="quick-btn" data-grams="100">100 غ</div>
+                        <div class="quick-btn" data-grams="150">150 غ</div>
+                        <div class="quick-btn" data-grams="200">200 غ</div>
+                    </div>
+                    
+                    <div style="margin-top: 10px;">
+                        <div>الكربوهيدرات: <span id="calculatedCarbs">0 غ</span></div>
+                        <div>السعرات: <span id="calculatedCalories">0 سعرة</span></div>
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button id="analyzeBtn" class="btn-secondary">تحليل الوجبة</button>
+                    <button id="saveBtn">حفظ القياس</button>
+                </div>
+                
+                <div class="result-box" id="analysisResult">
+                    <div style="font-weight: bold; margin-bottom: 10px;">نتائج التحليل</div>
+                    <div class="result-item">
+                        <span>الكربوهيدرات:</span>
+                        <span id="carbsResult">0 غ</span>
+                    </div>
+                    <div class="result-item">
+                        <span>السعرات:</span>
+                        <span id="caloriesResult">0 سعرة</span>
+                    </div>
+                    <div class="result-item">
+                        <span>الأنسولين المطلوب:</span>
+                        <span id="insulinResult">0 وحدة</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">
+                    <i class="fas fa-chart-line"></i>
+                    تتبع السكر اليومي
+                </div>
+                <div class="chart-container">
+                    <canvas id="glucoseChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // قاعدة بيانات الأطعمة
+        const foodDB = {
+            'كبسة دجاج': { carbs: 45, calories: 380, weightGrams: 300 },
+            'رز أبيض مسلوق': { carbs: 28, calories: 130, weightGrams: 150 },
+            'دجاج مشوي': { carbs: 0, calories: 165, weightGrams: 120 },
+            'تفاح': { carbs: 25, calories: 95, weightGrams: 180 },
+            'موز': { carbs: 27, calories: 105, weightGrams: 120 }
+        };
+
+        // عناصر DOM
+        const foodSelect = document.getElementById('food');
+        const selectedFood = document.getElementById('selectedFood');
+        const selectedFoodName = document.getElementById('selectedFoodName');
+        const foodGrams = document.getElementById('foodGrams');
+        const calculatedCarbs = document.getElementById('calculatedCarbs');
+        const calculatedCalories = document.getElementById('calculatedCalories');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        const analysisResult = document.getElementById('analysisResult');
+        const quickButtons = document.querySelectorAll('.quick-btn');
+
+        let currentFood = null;
+
+        // عند اختيار طعام
+        foodSelect.addEventListener('change', function() {
+            if (!this.value) {
+                selectedFood.style.display = 'none';
+                currentFood = null;
+                return;
+            }
+            
+            currentFood = foodDB[this.value];
+            selectedFoodName.textContent = this.value;
+            selectedFood.style.display = 'block';
+            foodGrams.value = currentFood.weightGrams;
+            updateCalculatedNutrition();
+        });
+
+        // عند تغيير الغرامات
+        foodGrams.addEventListener('input', function() {
+            if (this.value < 1) this.value = 1;
+            updateCalculatedNutrition();
+        });
+
+        // أزرار سريعة للكميات
+        quickButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const grams = this.getAttribute('data-grams');
+                foodGrams.value = grams;
+                updateCalculatedNutrition();
+            });
+        });
+
+        // تحديث الحسابات
+        function updateCalculatedNutrition() {
+            if (!currentFood) return;
+            
+            const grams = parseInt(foodGrams.value);
+            const ratio = grams / currentFood.weightGrams;
+            
+            const carbs = (currentFood.carbs * ratio).toFixed(1);
+            const calories = (currentFood.calories * ratio).toFixed(0);
+            
+            calculatedCarbs.textContent = carbs + ' غ';
+            calculatedCalories.textContent = calories + ' سعرة';
+        }
+
+        // تحليل الوجبة
+        analyzeBtn.addEventListener('click', function() {
+            if (!currentFood) {
+                alert('يرجى اختيار الطعام أولاً');
+                return;
+            }
+            
+            const grams = parseInt(foodGrams.value);
+            const ratio = grams / currentFood.weightGrams;
+            
+            const carbs = (currentFood.carbs * ratio).toFixed(1);
+            const calories = (currentFood.calories * ratio).toFixed(0);
+            
+            // حساب الأنسولين (معادلة مبسطة)
+            const glucose = parseInt(document.getElementById('glucose').value) || 100;
+            const insulin = ((glucose - 100) / 50 + carbs / 15).toFixed(1);
+            
+            document.getElementById('carbsResult').textContent = carbs + ' غ';
+            document.getElementById('caloriesResult').textContent = calories + ' سعرة';
+            document.getElementById('insulinResult').textContent = insulin + ' وحدة';
+            
+            analysisResult.style.display = 'block';
+        });
+
+        // حفظ القياس
+        saveBtn.addEventListener('click', function() {
+            if (!currentFood) {
+                alert('يرجى اختيار الطعام أولاً');
+                return;
+            }
+            
+            const glucose = document.getElementById('glucose').value;
+            if (!glucose) {
+                alert('يرجى إدخال مستوى السكر');
+                return;
+            }
+            
+            alert('تم حفظ القياس بنجاح!');
+            // إعادة تعيين الحقول
+            document.getElementById('glucose').value = '';
+            foodSelect.value = '';
+            selectedFood.style.display = 'none';
+            analysisResult.style.display = 'none';
+            currentFood = null;
+        });
+
+        // الرسم البياني
+        const ctx = document.getElementById('glucoseChart').getContext('2d');
+        const glucoseChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['8 ص', '12 م', '4 م', '8 م'],
+                datasets: [{
+                    label: 'مستوى السكر',
+                    data: [110, 125, 118, 130],
+                    borderColor: '#3498db',
+                    backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        min: 70,
+                        max: 200
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
